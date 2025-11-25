@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <!-- Meta tags para configuração da página -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Livros</title>
+    
+    <!-- Bootstrap 5 CSS (CDN) para estilização -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- CSS customizado -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Container principal da aplicação -->
+    <div class="container mt-4">
+        
+        <!-- Cabeçalho com título -->
+        <header class="text-center mb-4">
+            <h1 class="display-4">📚 Gerenciador de Livros</h1>
+            <p class="lead">Sistema completo para gerenciar sua biblioteca</p>
+        </header>
+        
+        <!-- Menu de navegação principal -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4 rounded">
+            <div class="container-fluid">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="mostrarSecao('home'); return false;">
+                                🏠 Início
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="mostrarSecao('cadastrar'); return false;">
+                                ➕ Cadastrar Livro
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="mostrarSecao('listar'); return false;">
+                                📋 Listar Livros
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="mostrarSecao('buscar'); return false;">
+                                🔍 Buscar Livro
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Mensagens Flash (sucesso, erro, etc.) -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="mb-3">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        <!-- ========================================== -->
+        <!-- SEÇÃO HOME (Menu Inicial) -->
+        <!-- ========================================== -->
+        <div id="secao-home" class="secao-pagina">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h2 class="card-title mb-4">Bem-vindo ao Gerenciador de Livros!</h2>
+                    <p class="card-text mb-4">Escolha uma opção no menu acima para começar:</p>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">Cadastrar</h5>
+                                    <p class="card-text">Adicione novos livros à sua biblioteca</p>
+                                    <a href="#" class="btn btn-primary" onclick="mostrarSecao('cadastrar'); return false;">
+                                        Cadastrar Livro
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">Listar</h5>
+                                    <p class="card-text">Veja todos os livros cadastrados</p>
+                                    <a href="#" class="btn btn-primary" onclick="mostrarSecao('listar'); return false;">
+                                        Ver Lista
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">Buscar</h5>
+                                    <p class="card-text">Encontre livros na sua biblioteca</p>
+                                    <a href="#" class="btn btn-primary" onclick="mostrarSecao('buscar'); return false;">
+                                        Buscar Livro
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ========================================== -->
+        <!-- SEÇÃO CADASTRAR -->
+        <!-- ========================================== -->
+        <div id="secao-cadastrar" class="secao-pagina" style="display: none;">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">➕ Cadastrar Novo Livro</h3>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('cadastrar') }}">
+                        <div class="mb-3">
+                            <label for="titulo" class="form-label">Título <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="titulo" name="titulo" 
+                                   value="{{ form_data.titulo if form_data else '' }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="autor" class="form-label">Autor <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="autor" name="autor" 
+                                   value="{{ form_data.autor if form_data else '' }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="isbn" class="form-label">ISBN <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="isbn" name="isbn" 
+                                   value="{{ form_data.isbn if form_data else '' }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="ano" class="form-label">Ano de Publicação</label>
+                            <input type="number" class="form-control" id="ano" name="ano" 
+                                   value="{{ form_data.ano if form_data else '' }}" 
+                                   min="0">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="preco" class="form-label">Preço (R$)</label>
+                            <input type="number" step="0.01" class="form-control" id="preco" name="preco" 
+                                   value="{{ form_data.preco if form_data else '' }}" min="0">
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="submit" class="btn btn-success">Cadastrar</button>
+                            <a href="#" class="btn btn-secondary" onclick="mostrarSecao('home'); return false;">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ========================================== -->
+        <!-- SEÇÃO LISTAR -->
+        <!-- ========================================== -->
+        <div id="secao-listar" class="secao-pagina" style="display: none;">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">📋 Lista de Livros</h3>
+                </div>
+                <div class="card-body">
+                    {% if livros %}
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Título</th>
+                                        <th>Autor</th>
+                                        <th>ISBN</th>
+                                        <th>Ano</th>
+                                        <th>Preço (R$)</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for livro in livros %}
+                                    <tr>
+                                        <td>{{ livro.id }}</td>
+                                        <td><strong>{{ livro.titulo }}</strong></td>
+                                        <td>{{ livro.autor }}</td>
+                                        <td>{{ livro.isbn }}</td>
+                                        <td>{{ livro.ano }}</td>
+                                        <td>R$ {{ "%.2f"|format(livro.preco|default(0)|float) }}</td>
+                                        <td>
+                                            <a href="#" class="btn btn-sm btn-warning" 
+                                               onclick="editarLivro({{ livro.id }}); return false;">
+                                                ✏️ Editar
+                                            </a>
+                                            <a href="{{ url_for('excluir', id=livro.id) }}" 
+                                               class="btn btn-sm btn-danger"
+                                               onclick="return confirm('Tem certeza que deseja excluir este livro?');">
+                                                🗑️ Excluir
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-muted mt-3">Total de livros: {{ livros|length }}</p>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <p class="mb-0">Nenhum livro cadastrado ainda. <a href="#" onclick="mostrarSecao('cadastrar'); return false;">Cadastre o primeiro livro!</a></p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- ========================================== -->
+        <!-- SEÇÃO BUSCAR -->
+        <!-- ========================================== -->
+        <div id="secao-buscar" class="secao-pagina" style="display: none;">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">🔍 Buscar Livro</h3>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('buscar') }}">
+                        <div class="mb-3">
+                            <label for="termo_busca" class="form-label">Digite o título, autor ou ISBN:</label>
+                            <input type="text" class="form-control" id="termo_busca" name="termo_busca" 
+                                   value="{{ termo_busca if termo_busca else '' }}" 
+                                   placeholder="Ex: Dom Casmurro, Machado de Assis, 978-85-359-0277-5" required>
+                        </div>
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="submit" class="btn btn-primary">Buscar</button>
+                            <a href="#" class="btn btn-secondary" onclick="mostrarSecao('buscar'); return false;">Limpar</a>
+                        </div>
+                    </form>
+                    
+                    <!-- Resultados da busca -->
+                    {% if livros_encontrados is defined %}
+                        <hr class="my-4">
+                        <h4>Resultados da Busca{% if termo_busca %}: "{{ termo_busca }}"{% endif %}</h4>
+                        {% if livros_encontrados %}
+                            <div class="table-responsive mt-3">
+                                <table class="table table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Título</th>
+                                            <th>Autor</th>
+                                            <th>ISBN</th>
+                                            <th>Ano</th>
+                                            <th>Preço (R$)</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for livro in livros_encontrados %}
+                                        <tr>
+                                            <td>{{ livro.id }}</td>
+                                            <td><strong>{{ livro.titulo }}</strong></td>
+                                            <td>{{ livro.autor }}</td>
+                                            <td>{{ livro.isbn }}</td>
+                                            <td>{{ livro.ano }}</td>
+                                            <td>R$ {{ "%.2f"|format(livro.preco|default(0)|float) }}</td>
+                                            <td>
+                                                <a href="#" class="btn btn-sm btn-warning" 
+                                                   onclick="editarLivro({{ livro.id }}); return false;">
+                                                    ✏️ Editar
+                                                </a>
+                                                <a href="{{ url_for('excluir', id=livro.id) }}" 
+                                                   class="btn btn-sm btn-danger"
+                                                   onclick="return confirm('Tem certeza que deseja excluir este livro?');">
+                                                    🗑️ Excluir
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p class="text-muted mt-3">Livros encontrados: {{ livros_encontrados|length }}</p>
+                        {% else %}
+                            <div class="alert alert-warning mt-3">
+                                <p class="mb-0">Nenhum livro encontrado com o termo "{{ termo_busca }}".</p>
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- ========================================== -->
+        <!-- SEÇÃO EDITAR -->
+        <!-- ========================================== -->
+        <div id="secao-editar" class="secao-pagina" style="display: none;">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h3 class="mb-0">✏️ Editar Livro</h3>
+                </div>
+                <div class="card-body">
+                    {% if livro %}
+                    <form method="POST" action="{{ url_for('editar', id=livro.id) }}">
+                        <div class="mb-3">
+                            <label for="edit_titulo" class="form-label">Título <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="edit_titulo" name="titulo" 
+                                   value="{{ form_data.titulo if form_data else livro.titulo }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="edit_autor" class="form-label">Autor <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="edit_autor" name="autor" 
+                                   value="{{ form_data.autor if form_data else livro.autor }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="edit_isbn" class="form-label">ISBN <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="edit_isbn" name="isbn" 
+                                   value="{{ form_data.isbn if form_data else livro.isbn }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="edit_ano" class="form-label">Ano de Publicação</label>
+                            <input type="number" class="form-control" id="edit_ano" name="ano" 
+                                   value="{{ form_data.ano if form_data else livro.ano }}" 
+                                   min="0">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="edit_preco" class="form-label">Preço (R$)</label>
+                            <input type="number" step="0.01" class="form-control" id="edit_preco" name="preco" 
+                                   value="{{ form_data.preco if form_data else livro.preco }}" min="0">
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="submit" class="btn btn-success">Salvar Alterações</button>
+                            <a href="#" class="btn btn-secondary" onclick="mostrarSecao('listar'); return false;">Cancelar</a>
+                        </div>
+                    </form>
+                    {% else %}
+                        <div class="alert alert-danger">
+                            <p class="mb-0">Erro: Livro não encontrado.</p>
+                        </div>
+                        <a href="#" class="btn btn-secondary" onclick="mostrarSecao('listar'); return false;">Voltar para Lista</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+    </div>
+    
+    <!-- Bootstrap 5 JS (CDN) para funcionalidades interativas -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- JavaScript customizado -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    
+    <!-- Script para mostrar a seção correta ao carregar a página -->
+    <script>
+        // Ao carregar a página, mostra a seção baseada no parâmetro da URL ou padrão 'home'
+        window.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const secao = urlParams.get('secao') || '{{ secao }}' || 'home';
+            mostrarSecao(secao);
+        });
+    </script>
+</body>
+</html>
+

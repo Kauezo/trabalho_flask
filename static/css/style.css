@@ -1,0 +1,96 @@
+/**
+ * Estilos customizados para o Gerenciador de Livros
+ * Complementa o Bootstrap 5 com estilos específicos do projeto
+ */
+
+/* Estilo geral do body */
+body {
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Espaçamento entre seções */
+.secao-pagina {
+    animation: fadeIn 0.3s ease-in;
+}
+
+/* Animação de entrada para as seções */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Estilo para os cards de navegação na home */
+.card {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+/* Estilo para botões de ação */
+.btn {
+    transition: all 0.2s;
+}
+
+.btn:hover {
+    transform: scale(1.05);
+}
+
+/* Estilo para a tabela */
+.table {
+    background-color: white;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #f1f3f5;
+}
+
+/* Estilo para mensagens de alerta */
+.alert {
+    border-radius: 8px;
+}
+
+/* Espaçamento adicional para o container */
+.container {
+    max-width: 1200px;
+}
+
+/* Estilo para o cabeçalho */
+header h1 {
+    color: #0d6efd;
+    font-weight: bold;
+}
+
+/* Estilo para campos obrigatórios */
+.text-danger {
+    font-weight: bold;
+}
+
+/* Responsividade para telas menores */
+@media (max-width: 768px) {
+    .display-4 {
+        font-size: 2rem;
+    }
+    
+    .table-responsive {
+        font-size: 0.9rem;
+    }
+    
+    .btn-sm {
+        padding: 0.2rem 0.4rem;
+        font-size: 0.8rem;
+    }
+}
+
+
+
